@@ -1,0 +1,35 @@
+import "../src/csv.velo" as csv
+
+dfn expect(ok: Bool, msg: Str) -> Unit:
+    if not ok:
+        panic(msg)
+    return
+
+let rows = csv.parse("name,age,city\nAda,36,London\nLin,29,\"New York, NY\"")
+expect(len(rows) == 3, "row count")
+expect(rows[0][0] == "name", "header name")
+expect(rows[1][2] == "London", "simple field")
+expect(rows[2][2] == "New York, NY", "quoted comma")
+
+let q = csv.parse("id,note\n1,\"she said \"\"hi\"\"\"\n2,\"line1\nline2\"")
+expect(q[1][1] == "she said \"hi\"", "escaped quotes")
+expect(q[2][1] == "line1\nline2", "multiline field")
+
+let semi = csv.parse_with("a;b;c\n1;2;3", ";")
+expect(semi[1][1] == "2", "custom delimiter")
+
+let out = csv.stringify([["a","b,c"],["quote","he said \"yo\""],["line","x\ny"]])
+expect(csv.parse(out)[0][1] == "b,c", "roundtrip quoted")
+expect(csv.parse(out)[1][1] == "he said \"yo\"", "roundtrip quotes")
+expect(csv.parse(out)[2][1] == "x\ny", "roundtrip newline")
+expect(csv.stringify([["a","b"]]) == "a,b\r\n", "stringify CRLF")
+
+let bom = csv.parse("\xef\xbb\xbfid,name\n1,Ada")
+expect(len(bom) == 2, "bom row count")
+expect(bom[0][0] == "id", "bom stripped")
+
+let empty = csv.parse("a,b,\n,,")
+expect(len(empty[0]) == 3 and empty[0][2] == "", "trailing empty field")
+expect(len(empty) == 2 and len(empty[1]) == 3, "empty row fields")
+
+println("csv smoke: PASS")
