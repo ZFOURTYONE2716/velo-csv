@@ -9,7 +9,7 @@ CRLF/LF/CR line endings, UTF-8 BOM, and custom single-byte delimiters.
 
 ```toml
 [dependencies]
-csv = "github:ZFOURTYONE2716/velo-csv"
+csv = "github:velocodex-dev/velo-csv"
 ```
 
 Or use a local path while developing:
